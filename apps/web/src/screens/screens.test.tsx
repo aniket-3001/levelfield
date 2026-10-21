@@ -96,6 +96,31 @@ describe('FleetScreen', () => {
   });
 });
 
+describe('fleet headline', () => {
+  it('schedule + swap + both sum to the overloaded count and no outcome claim', async () => {
+    const { container } = render(
+      ui(<FleetScreen load={() => Promise.resolve(fleet)} onOpen={vi.fn()} />),
+    );
+    await waitFor(() => expect(container.querySelector('.headline')).not.toBeNull());
+    const over = fleet.transformers.filter((t) => peakK(t.before) >= 1);
+    let sch = 0;
+    let swp = 0;
+    let both = 0;
+    for (const t of over) {
+      const slack = 1 - t.meanHoursPerDay / fleet.windowHours;
+      if (slack >= 0.4) sch += 1;
+      else if (slack >= 0.25) both += 1;
+      else swp += 1;
+    }
+    const text = container.querySelector('.headline')!.textContent!;
+    expect(text).toContain(`${sch} for a new pump schedule`);
+    expect(text).toContain(`${swp} for a pump swap`);
+    expect(text).toContain(`${both} for both`);
+    expect(sch + swp + both).toBe(over.length);
+    expect(text).not.toContain('within rating');
+  });
+});
+
 describe('api client', () => {
   it('throws ApiError with status 503 and no stack text', async () => {
     const stub = asFetch(() =>

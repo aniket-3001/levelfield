@@ -66,8 +66,8 @@
     "day_other": "{{count}} days ago"
   },
   "fleet": {
-    "headline_one": "{{overloaded}} of {{total}} transformers is over its rating. Of these, {{schedule}} would need a new pump schedule and {{swap}} a pump swap to bring load within rating.",
-    "headline_other": "{{overloaded}} of {{total}} transformers are over their rating. Of these, {{schedule}} would need a new pump schedule and {{swap}} a pump swap to bring load within rating.",
+    "headline_one": "{{overloaded}} of {{total}} transformers is over its rating. Proposed: {{schedule}} for a new pump schedule, {{swap}} for a pump swap and {{both}} for both.",
+    "headline_other": "{{overloaded}} of {{total}} transformers are over their rating. Proposed: {{schedule}} for a new pump schedule, {{swap}} for a pump swap and {{both}} for both.",
     "headline_none": "None of the {{total}} transformers is over its rating. No action is needed.",
     "empty": {
       "title": "No transformers to show yet.",
@@ -79,7 +79,8 @@
       "swap": "Swap pump",
       "both": "Both",
       "leave": "Leave"
-    }
+    },
+    "kpiCaption": "All transformers (counts of the whole fleet)"
   },
   "error": {
     "title": "Something went wrong and the data could not load.",

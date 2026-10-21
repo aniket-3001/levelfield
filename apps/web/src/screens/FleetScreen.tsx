@@ -35,8 +35,9 @@ export function FleetScreen({
           count: s.overloaded,
           overloaded: s.overloaded,
           total: s.total,
-          schedule: s.byTreatment.schedule,
-          swap: s.byTreatment.swap,
+          schedule: s.overloadedByTreatment.schedule,
+          swap: s.overloadedByTreatment.swap,
+          both: s.overloadedByTreatment.both,
         })
       : t('fleet.headline_none', { total: s.total });
   const kpis = [
@@ -50,6 +51,7 @@ export function FleetScreen({
   return (
     <div className="screen">
       <h1 className="headline">{headline}</h1>
+      <p className="muted kpi-caption">{t('fleet.kpiCaption')}</p>
       <dl className="kpis">
         {kpis.map(([k, n]) => (
           <div key={k} className="kpi" data-kpi={k}>

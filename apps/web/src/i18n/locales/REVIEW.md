@@ -4,7 +4,7 @@
 
 ## Fleet headline usage (for Task 10)
 
-Call `t('fleet.headline', { count: overloaded, overloaded, total, schedule, swap })` when `overloaded > 0`, and `t('fleet.headline_none', { total })` otherwise. `schedule` and `swap` are transformer counts; transformers needing "both" are counted in neither (the KPI tiles show them separately). The headline is a recommendation, not a prediction.
+Call `t('fleet.headline', { count: overloaded, overloaded, total, schedule, swap, both })` when `overloaded > 0`, and `t('fleet.headline_none', { total })` otherwise. `schedule`, `swap` and `both` are counts among the overloaded transformers only (`overloadedByTreatment`). The KPI tiles are fleet-wide counts, captioned `fleet.kpiCaption`. The headline is a recommendation, not a prediction.
 
 ## Keys added for the Fleet and Transformer screens (Task 10)
 
@@ -26,3 +26,7 @@ Review steps: open `en.json` beside the file under review, go key by key, edit t
 | ------- | ------ | -------- | ---- |
 | hi.json | Draft  |          |      |
 | mr.json | Draft  |          |      |
+
+## Known gaps
+
+The fleet `note` and the provenance `source` string are English data strings from the API and are not translated in Hindi or Marathi yet.

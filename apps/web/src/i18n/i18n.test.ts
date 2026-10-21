@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import hi from './locales/hi.json';
@@ -48,6 +49,7 @@ const REQUIRED_KEYS = [
   'fleet.headline_one',
   'fleet.headline_other',
   'fleet.headline_none',
+  'fleet.kpiCaption',
   'fleet.empty.title',
   'fleet.empty.next',
   'loading',
@@ -74,13 +76,13 @@ describe('locale files', () => {
     for (const lang of ['en', 'hi', 'mr'] as const) {
       initI18n(memoryStorage(lang));
       const t = getI18n().t;
-      const a = { overloaded: 2, total: 9, schedule: 1, swap: 1 };
+      const a = { overloaded: 2, total: 9, schedule: 1, swap: 1, both: 0 };
       expect(t('fleet.headline', { count: 2, ...a })).toContain('9');
-      expect(t('fleet.headline_none', { total: 9 })).toContain('9');
+      expect(t('fleet.headline_none', 'fleet.kpiCaption', { total: 9 })).toContain('9');
     }
     initI18n(memoryStorage('en'));
     const t = getI18n().t;
-    const a = { overloaded: 1, total: 9, schedule: 1, swap: 0 };
+    const a = { overloaded: 1, total: 9, schedule: 1, swap: 0, both: 0 };
     expect(t('fleet.headline', { count: 1, ...a })).toContain('is over');
     expect(t('fleet.headline', { count: 3, ...a })).toContain('are over');
   });
@@ -182,5 +184,16 @@ describe('plurals', () => {
     initI18n(memoryStorage('en'));
     const t = getI18n().t;
     expect(t('age.minute', { count: 1 })).not.toBe(t('age.minute', { count: 5 }));
+  });
+});
+
+describe('html lang', () => {
+  it('follows initI18n and setLanguage', () => {
+    initI18n(memoryStorage('mr'));
+    expect(document.documentElement.lang).toBe('mr');
+    setLanguage('hi');
+    expect(document.documentElement.lang).toBe('hi');
+    initI18n(memoryStorage('xx'));
+    expect(document.documentElement.lang).toBe('en');
   });
 });

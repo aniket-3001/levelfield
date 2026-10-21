@@ -36,6 +36,10 @@ function readSaved(storage: LangStorage | undefined): Lang {
 }
 
 /** Initialise (or cleanly re-initialise) the shared i18n instance. Safe to call repeatedly. */
+function syncHtmlLang(lang: string): void {
+  if (typeof document !== 'undefined') document.documentElement.lang = lang;
+}
+
 export function initI18n(storage: LangStorage | undefined = defaultStorage()): i18n {
   activeStorage = storage;
   const lng = readSaved(storage);
@@ -57,6 +61,7 @@ export function initI18n(storage: LangStorage | undefined = defaultStorage()): i
     // Re-init resets language and resources without leaking previous state.
     void instance.init(options);
   }
+  syncHtmlLang(lng);
   return instance;
 }
 
@@ -66,6 +71,7 @@ export function getI18n(): i18n {
 
 export function setLanguage(lang: Lang): void {
   void instance.changeLanguage(lang);
+  syncHtmlLang(lang);
   try {
     activeStorage?.setItem(STORAGE_KEY, lang);
   } catch {
