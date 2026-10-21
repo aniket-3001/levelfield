@@ -166,3 +166,90 @@
   -webkit-backdrop-filter: blur(var(--blur));
   backdrop-filter: blur(var(--blur));
 }
+
+/* Pump Gantt: 08:00 to 16:00 window. Bars carry text; starter type is a label. */
+.gantt {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.gantt-axis,
+.gantt-track {
+  position: relative;
+}
+
+.gantt-axis {
+  height: 1.25rem;
+  margin-inline-start: 7.5rem;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+
+.gantt-tick {
+  position: absolute;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.gantt-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gantt-label {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 7rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.gantt-id {
+  font-weight: 600;
+}
+
+.gantt-track {
+  flex: 1;
+  height: 1.75rem;
+  border-inline: 1px solid var(--accent-soft);
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(25% - 1px),
+    var(--accent-soft) calc(25% - 1px),
+    var(--accent-soft) 25%
+  );
+}
+
+.gantt-bar {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  min-width: 4px;
+  border: 1px solid var(--accent-ink);
+  border-radius: 0.375rem;
+  background: var(--accent-soft);
+}
+
+.gantt-hours {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(100% + 0.25rem);
+  transform: translateY(-50%);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gantt-bar[data-late='true'] .gantt-hours {
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + 0.25rem);
+}
+
+.gantt-overlap {
+  margin: 0;
+  font-weight: 600;
+}
