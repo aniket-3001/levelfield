@@ -187,7 +187,8 @@ def evaluate(c, s, h, choreo_mask, solar):
     return dict(peakK=float(K.max()), hrs_over=float((K > 1.0).sum() * STEP_H), age=age, hs_max=hs,
                 loss_pct=100 * loss_kwh / pump_kwh, uv_hours=uv_hours, vmin=vmin,
                 bad_starts=dips, vstart_min=vstart_min, solar_cov=cover, pump_kwh=pump_kwh,
-                loss_kwh=loss_kwh)
+                loss_kwh=loss_kwh,
+                K_win=[round(float(x), 4) for x in K[W0:W0 + W]])
 
 
 def main(n_clusters=600, seed=7):
