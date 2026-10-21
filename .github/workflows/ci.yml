@@ -24,6 +24,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r simulation/requirements.txt
-      - run: |
-          if [ -f apps/api/requirements-dev.txt ]; then pip install -r apps/api/requirements-dev.txt; else pip install pytest; fi
+      - run: pip install -r apps/api/requirements-dev.txt
       - run: python -m pytest --no-header -q
