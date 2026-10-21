@@ -194,6 +194,15 @@ describe('TransformerScreen', () => {
     const overlapOf = (tr: Transformer, w: 'before' | 'after') =>
       peakOverlap(pumpSchedule(tr, w, 5)).count;
     const gantt = (c: HTMLElement) => c.querySelector('[data-testid="gantt"]')!;
+    const hhmm = (m: number) =>
+      `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    // The sentence the component produces for this scenario, whatever the count is.
+    const overlapText = (tr: Transformer, w: 'before' | 'after') => {
+      const peak = peakOverlap(pumpSchedule(tr, w, 5));
+      return peak.count > 1
+        ? i18n.t('pumps.overlap', { count: peak.count, time: hhmm(peak.atMinute) })
+        : i18n.t('pumps.overlap', { count: 1 });
+    };
 
     it('is present for a real seed transformer with provenance and rows per pump', async () => {
       const tr = fleet.transformers[0]!;
@@ -210,11 +219,27 @@ describe('TransformerScreen', () => {
       const { container } = show(tr);
       await waitFor(() => expect(container.querySelector('[data-testid="gantt"]')).not.toBeNull());
       const before = gantt(container).getAttribute('aria-label');
-      expect(before).toContain(`${overlapOf(tr, 'before')} pumps`);
+      expect(before).toContain(overlapText(tr, 'before'));
       fireEvent.click(screen.getByRole('button', { name: i18n.t('view.after') }));
       const after = gantt(container).getAttribute('aria-label');
       expect(after).not.toBe(before);
-      expect(after).toContain(`${overlapOf(tr, 'after')} pumps`);
+      expect(after).toContain(overlapText(tr, 'after'));
+    });
+
+    it('derives the chart window from windowHours', async () => {
+      const { container } = render(
+        ui(
+          <TransformerScreen
+            load={() => Promise.resolve(fleet.transformers[0]!)}
+            windowHours={6}
+            onBack={vi.fn()}
+          />,
+        ),
+      );
+      await waitFor(() => expect(container.querySelector('.pumps-section')).not.toBeNull());
+      const ticks = [...container.querySelectorAll('.gantt-tick')].map((e) => e.textContent);
+      expect(ticks).toEqual(['08', '10', '12', '14']);
+      expect(gantt(container).getAttribute('aria-label')).toContain('from 08:00 to 14:00');
     });
 
     it('calls the After schedule a simulated proposal only under After', async () => {

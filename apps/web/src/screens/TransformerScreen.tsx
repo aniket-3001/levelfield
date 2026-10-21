@@ -94,7 +94,7 @@ function Detail({ tr, windowHours }: { tr: Transformer; windowHours: number }) {
       <section className="pumps-section">
         <h2>{t('pumps.title')}</h2>
         <ProvenanceChip prov={tr.provenance} />
-        <PumpGantt runs={runs} />
+        <PumpGantt runs={runs} windowMinutes={windowHours * 60} />
         {view === 'after' && runs.length > 0 && <p className="muted">{t('pumps.proposal')}</p>}
         {view === 'after' && overlapNotLower && <p className="notice">{t('pumps.noReduction')}</p>}
       </section>
