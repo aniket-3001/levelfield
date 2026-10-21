@@ -253,3 +253,11 @@
   margin: 0;
   font-weight: 600;
 }
+
+.gantt-tick {
+  white-space: nowrap;
+}
+
+.gantt-tick:last-child {
+  transform: translateX(-100%);
+}
