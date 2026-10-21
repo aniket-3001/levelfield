@@ -26,4 +26,5 @@ jobs:
       - run: pip install -r simulation/requirements.txt
       - run: |
           if [ -f apps/api/requirements-dev.txt ]; then pip install -r apps/api/requirements-dev.txt; else pip install pytest; fi
+      # Tolerates exit 5 (no tests collected yet); removed in Task 4
       - run: python -m pytest --no-header -q || [ $? -eq 5 ]
