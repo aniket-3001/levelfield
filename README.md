@@ -45,3 +45,37 @@ Scenario variants use environment variables: `HRS_SCALE=1.4` (peak season), `AUT
 3. **Simulation assumptions** are listed in `docs/04_simulation_report.md`. None is field-validated.
 4. **Fill in the team details** in the deck.
 5. The deck no longer shows a self-score. The scoring stays in `docs/06_honest_scorecard.md` for your own use.
+
+## Run the app
+
+The foundation slice is a Fleet screen and a Transformer detail screen (English, Hindi, Marathi) served by a small API. All data is synthetic.
+
+**Prerequisites:** Node 22 or newer, Python 3.11 or newer.
+
+**Install**
+
+```
+npm ci
+pip install -r simulation/requirements.txt
+pip install -r apps/api/requirements-dev.txt
+```
+
+**Run the API** (from the repository root; it reads `data/fleet_seed.json`):
+
+```
+python -m uvicorn levelfield_api.main:app --app-dir apps/api --port 8000
+```
+
+**Run the web app** in a second terminal, then open http://localhost:5173. The dev server proxies `/v1` to the API on port 8000. If that port is taken, start the API on another port and set `LF_API`, for example `LF_API=http://127.0.0.1:8001 npm run dev -w @levelfield/web`.
+
+```
+npm run dev -w @levelfield/web
+```
+
+**Run the tests and checks**
+
+```
+npm run lint && npm run typecheck && npm test && python -m pytest && npm run build -w @levelfield/web && npm run format:check
+```
+
+**Where the seed comes from:** `data/fleet_seed.json` is generated from the simulation in `simulation/` by `simulation/export_fleet.py`. It is synthetic: no real transformer, village or meter reading is in it, and the Hindi and Marathi text is a draft awaiting native-speaker review (`apps/web/src/i18n/locales/REVIEW.md`). Screenshots of the running slice are in `docs/mockups/slice1/`.
