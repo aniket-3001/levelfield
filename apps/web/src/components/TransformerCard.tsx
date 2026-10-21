@@ -1,5 +1,5 @@
 import type { Transformer } from '@levelfield/contracts';
-import { peakK, slackRatio, treatmentFor } from '@levelfield/core';
+import { isStale, peakK, slackRatio, treatmentFor, verdictFor } from '@levelfield/core';
 import { useTranslation } from 'react-i18next';
 import { percent, safeBand } from './bandOf';
 import { ModeChip } from './ModeChip';
@@ -28,6 +28,7 @@ function Sparkline({ values }: { values: number[] }) {
 export function TransformerCard({
   t: tr,
   windowHours,
+  now,
   onOpen,
 }: {
   t: Transformer;
@@ -37,6 +38,36 @@ export function TransformerCard({
 }) {
   const { t } = useTranslation();
   const peak = peakK(tr.before);
+  const stale = isStale(tr.provenance, now ?? new Date());
+  const head = (
+    <>
+      <span className="card-head">
+        <strong>{tr.name}</strong> <span className="muted">{tr.village}</span>
+      </span>
+      <span className="muted">
+        {tr.ratingKva} kVA ·{' '}
+        {tr.pumps.length === 0 ? t('card.noPumps') : t('card.pumps', { count: tr.pumps.length })}
+      </span>
+    </>
+  );
+  if (stale || !Number.isFinite(peak)) {
+    const code = verdictFor({ peakK: peak, stale }).reasons[0] ?? 'no_reading';
+    const reason = t(`reason.${code}`);
+    return (
+      <button
+        type="button"
+        className="card card-neutral tap"
+        aria-label={`${tr.name} ${tr.village}, ${reason}`}
+        onClick={onOpen}
+      >
+        {head}
+        <span className="tile-reason">{reason}</span>
+        <span className="card-chips">
+          <ModeChip mode={tr.provenance.mode} />
+        </span>
+      </button>
+    );
+  }
   const band = safeBand(peak);
   const bandWord = t(`band.${band}`);
   const treatment = treatmentFor({
@@ -47,12 +78,7 @@ export function TransformerCard({
   const label = [`${tr.name} ${tr.village}`, pct, bandWord, t(`treatment.${treatment}`)].join(', ');
   return (
     <button type="button" className="card tap" aria-label={label} onClick={onOpen}>
-      <span className="card-head">
-        <strong>{tr.name}</strong> <span className="muted">{tr.village}</span>
-      </span>
-      <span className="muted">
-        {tr.ratingKva} kVA · {t('card.pumps', { count: tr.pumps.length })}
-      </span>
+      {head}
       <span className="card-peak">
         <span className="pct" style={{ color: `var(--band-${band}-ink)` }}>
           {pct}

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
+import { loadBand, peakK, slackRatio, treatmentFor } from '@levelfield/core';
 import type { Provenance, Scenario, Transformer } from '@levelfield/contracts';
 import { Fleet } from '@levelfield/contracts';
 import { initI18n, setLanguage } from '../i18n';
@@ -175,5 +176,99 @@ describe('components.css', () => {
   it('tap targets use the token', () => {
     const css = readFileSync(join(here, 'components.css'), 'utf8');
     expect(css).toContain('min-height: var(--tap-target)');
+  });
+});
+
+describe('fix round 1', () => {
+  const onOpen = vi.fn();
+  const s = (K: number[]): Scenario => ({ K, startStep: [], durationSteps: [] });
+  const withPeakAt = (i: number) => s(Array.from({ length: 96 }, (_, n) => (n === i ? 1.3 : 0.2)));
+
+  it('LoadStrip peak time starts at the window start (08:00 default)', () => {
+    render(ui(<LoadStrip scenario={withPeakAt(0)} stepMinutes={5} />));
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('08:00');
+    cleanup();
+    render(ui(<LoadStrip scenario={withPeakAt(12)} stepMinutes={5} />));
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('09:00');
+    cleanup();
+    render(ui(<LoadStrip scenario={withPeakAt(12)} stepMinutes={5} windowStartMinute={0} />));
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain('01:00');
+  });
+  it('LoadStrip keeps Latin digits in Hindi', async () => {
+    render(ui(<LoadStrip scenario={withPeakAt(12)} stepMinutes={5} />));
+    await act(() => setLanguage('hi'));
+    expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/130% .* · 09:00/);
+  });
+
+  it('card with stale rig data shows reason, no percent or band word', () => {
+    const t: Transformer = {
+      ...first,
+      provenance: prov({ observedAt: '2026-10-20T11:00:00Z' }),
+    };
+    const { container } = render(
+      ui(<TransformerCard t={t} windowHours={fleet.windowHours} now={NOW} onOpen={onOpen} />),
+    );
+    const reason = i18n.t('reason.stale_data');
+    expect(container.textContent).toContain(reason);
+    expect(container.textContent).not.toContain('%');
+    expect(container.querySelector('.band-word')).toBeNull();
+    expect(container.querySelector('.chip-treatment')).toBeNull();
+    expect(container.querySelector('[data-mode="rig"]')).not.toBeNull();
+    const label = screen.getByRole('button').getAttribute('aria-label')!;
+    expect(label).toContain(t.name);
+    expect(label).toContain(reason);
+    expect(label).not.toContain('%');
+  });
+  it('simulated data is never stale', () => {
+    const t: Transformer = {
+      ...first,
+      provenance: { ...first.provenance, observedAt: '2025-09-15T00:00:00Z' },
+    };
+    const { container } = render(
+      ui(<TransformerCard t={t} windowHours={fleet.windowHours} now={NOW} onOpen={onOpen} />),
+    );
+    expect(container.querySelector('.pct')).not.toBeNull();
+    expect(container.textContent).not.toContain(i18n.t('reason.stale_data'));
+  });
+
+  it('no-pumps label instead of a zero plural', () => {
+    const t: Transformer = { ...first, pumps: [] };
+    const { container } = render(
+      ui(<TransformerCard t={t} windowHours={fleet.windowHours} onOpen={onOpen} />),
+    );
+    expect(container.textContent).toContain('No pumps');
+    expect(container.textContent).not.toMatch(/0 pumps/);
+  });
+
+  it('seed card values match an independent computation', () => {
+    const peak = peakK(first.before);
+    const band = i18n.t('band.' + loadBand(peak));
+    const treat = i18n.t(
+      'treatment.' +
+        treatmentFor({ peakK: peak, slack: slackRatio(first.meanHoursPerDay, fleet.windowHours) }),
+    );
+    const pct = Math.round(peak * 100) + '%';
+    const { container } = render(
+      ui(<TransformerCard t={first} windowHours={fleet.windowHours} onOpen={onOpen} />),
+    );
+    expect(container.querySelector('.band-word')!.textContent).toBe(band);
+    expect(container.querySelector('.chip-treatment')!.textContent).toBe(treat);
+    expect(container.querySelector('.pct')!.textContent).toBe(pct);
+    const label = screen.getByRole('button').getAttribute('aria-label')!;
+    expect(label).toContain(treat);
+    expect(label).toContain(pct);
+  });
+
+  it('StatusTile in Hindi changes the band word, not the digits', async () => {
+    const { container } = render(ui(<StatusTile peakK={1.18} provenance={prov({})} now={NOW} />));
+    const en = container.querySelector('.band-word')!.textContent;
+    await act(() => setLanguage('hi'));
+    expect(container.querySelector('.band-word')!.textContent).not.toBe(en);
+    expect(container.querySelector('.tile-number')!.textContent).toBe('118%');
+  });
+
+  it('grain overlay sits below content', () => {
+    const css = readFileSync(join(here, 'components.css'), 'utf8');
+    expect(css).toMatch(/\.card > \*,\s*\.tile > \*\s*\{[^}]*z-index: 1/);
   });
 });

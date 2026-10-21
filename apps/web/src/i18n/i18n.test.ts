@@ -42,6 +42,7 @@ const REQUIRED_KEYS = [
   'tile.ofRating',
   'card.pumps_one',
   'card.pumps_other',
+  'card.noPumps',
   'age.justNow',
   ...['minute', 'hour', 'day'].flatMap((u) => [`age.${u}_one`, `age.${u}_other`]),
   'fleet.headline_one',

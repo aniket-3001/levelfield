@@ -49,7 +49,15 @@
   mix-blend-mode: soft-light;
 }
 
-.tile-neutral {
+/* Keep content above the grain overlay so it cannot lower text contrast. */
+.card > *,
+.tile > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tile-neutral,
+.card-neutral {
   background: var(--accent-soft);
 }
 

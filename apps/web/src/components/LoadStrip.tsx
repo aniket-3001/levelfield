@@ -12,14 +12,23 @@ function clock(minutes: number): string {
   return `${hh}:${mm}`;
 }
 
-export function LoadStrip({ scenario, stepMinutes }: { scenario: Scenario; stepMinutes: number }) {
+/** windowStartMinute: minutes after midnight when step 0 begins (supply window starts 08:00). */
+export function LoadStrip({
+  scenario,
+  stepMinutes,
+  windowStartMinute = 480,
+}: {
+  scenario: Scenario;
+  stepMinutes: number;
+  windowStartMinute?: number;
+}) {
   const { t } = useTranslation();
   const ks = scenario.K.map((k) => (Number.isFinite(k) ? k : 0));
   const peak = peakK(scenario);
   const top = Math.max(1.2, peak);
   const peakIdx = Math.max(0, ks.indexOf(peak));
   const step = Number.isFinite(stepMinutes) && stepMinutes > 0 ? stepMinutes : 0;
-  const label = `${percent(peak)}% ${t(`band.${safeBand(peak)}`)} · ${clock(peakIdx * step)}`;
+  const label = `${percent(peak)}% ${t(`band.${safeBand(peak)}`)} · ${clock((Number.isFinite(windowStartMinute) ? windowStartMinute : 0) + peakIdx * step)}`;
   const n = Math.max(ks.length, 1);
   const ratingY = H - (1 / top) * H;
   return (
