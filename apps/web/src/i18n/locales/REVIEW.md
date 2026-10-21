@@ -10,6 +10,10 @@ Call `t('fleet.headline', { count: overloaded, overloaded, total, schedule, swap
 
 Also review: `fleet.kpi.*` (five count labels, including "both" so the counts add up), `detail.*` (back, why, slack ratio, mean pump hours, before/after comparison, and the "slots do not lower the peak" notice), `loading`, `nav.label`, `lang.label`. `detail.noImprovement` must stay neutral: it must not suggest the slots help.
 
+## Keys added for the Pumps schedule (Pumps Gantt)
+
+Also review: `starter.auto|gsm|manual` (starter types as people say them on site; they are the text that tells starters apart, never colour), `pumps.title`, `pumps.none`, `pumps.overlap_one|_other` (the `_other` form takes `{{count}}` and `{{time}}`; `_one` means pumps never run together), `pumps.chart` (screen reader label for the chart, the 08:00 to 16:00 window), `pumps.hours`, `pumps.hp` and `pumps.proposal`. `pumps.proposal` must stay neutral: it must say the After schedule is simulated and must not suggest it is better.
+
 ## How to review
 
 Reviewers must check **every key** in both files, not only the short labels. The sentence-level keys need the most care:

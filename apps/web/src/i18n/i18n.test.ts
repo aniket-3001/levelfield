@@ -59,6 +59,10 @@ const REQUIRED_KEYS = [
   ...['back', 'why', 'slack', 'meanHours', 'compare', 'noImprovement', 'peak'].map(
     (k) => `detail.${k}`,
   ),
+  ...['auto', 'gsm', 'manual'].map((k) => `starter.${k}`),
+  ...['title', 'none', 'overlap_one', 'overlap_other', 'chart', 'hours', 'hp', 'proposal'].map(
+    (k) => `pumps.${k}`,
+  ),
   'error.title',
   'error.next',
   'lang.en',
@@ -185,6 +189,17 @@ describe('plurals', () => {
     const t = getI18n().t;
     expect(t('age.minute', { count: 1 })).not.toBe(t('age.minute', { count: 5 }));
   });
+});
+
+describe('pumps.overlap', () => {
+  for (const lang of ['en', 'hi', 'mr'] as const) {
+    it(`carries count and time with Latin digits in ${lang}`, () => {
+      initI18n(memoryStorage(lang));
+      const out = getI18n().t('pumps.overlap', { count: 3, time: '09:15' });
+      expect(out).toContain('3');
+      expect(out).toContain('09:15');
+    });
+  }
 });
 
 describe('html lang', () => {

@@ -101,5 +101,20 @@
     "noImprovement": "With these slots the peak is not lower than before. Slots alone do not fix this transformer.",
     "peak": "Peak load"
   },
+  "starter": {
+    "auto": "Auto starter",
+    "gsm": "GSM starter",
+    "manual": "Manual starter"
+  },
+  "pumps": {
+    "title": "Pumps",
+    "none": "No pumps recorded for this transformer.",
+    "overlap_one": "Pumps run one at a time, with no overlap.",
+    "overlap_other": "{{count}} pumps run at the same time around {{time}}.",
+    "chart": "Pump schedule from 08:00 to 16:00",
+    "hours": "{{hours}} h",
+    "hp": "{{hp}} HP",
+    "proposal": "The After schedule is a simulated proposal, not a measured result."
+  },
   "loading": "Loading"
 }
