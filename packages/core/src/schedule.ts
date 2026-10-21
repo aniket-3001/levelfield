@@ -14,7 +14,7 @@ export interface PumpRun {
 /**
  * When each pump runs under the before or after scenario. The window is
  * `K.length` steps long and begins at `windowStartMinute` (08:00 by default).
- * Pumps with a missing, non-finite or empty slot are left out.
+ * Pumps with a non-finite or empty slot are left out; mismatched array lengths give no runs.
  */
 export function pumpSchedule(
   t: Transformer,
@@ -26,14 +26,17 @@ export function pumpSchedule(
   const s = t[which];
   const windowEnd =
     s.K.length > 0 ? windowStartMinute + s.K.length * stepMinutes : Number.POSITIVE_INFINITY;
+  if (s.startStep.length !== t.pumps.length || s.durationSteps.length !== t.pumps.length) return [];
   const runs: PumpRun[] = [];
   t.pumps.forEach((p, i) => {
     const start = s.startStep[i];
     const dur = s.durationSteps[i];
     if (start === undefined || dur === undefined) return;
     if (!Number.isFinite(start) || !Number.isFinite(dur) || dur <= 0) return;
-    const startMinute = windowStartMinute + start * stepMinutes;
-    const endMinute = Math.min(startMinute + dur * stepMinutes, windowEnd);
+    const rawStart = windowStartMinute + start * stepMinutes;
+    // A start before the window is pulled to the window start; the run keeps its true end.
+    const startMinute = Math.max(rawStart, windowStartMinute);
+    const endMinute = Math.min(rawStart + dur * stepMinutes, windowEnd);
     if (endMinute <= startMinute) return;
     runs.push({
       pumpId: p.id,

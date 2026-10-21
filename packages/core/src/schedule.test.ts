@@ -88,11 +88,11 @@ describe('pumpSchedule', () => {
     expect(pumpSchedule({ ...t, pumps: [] }, 'before', 5)).toEqual([]);
   });
 
-  it('skips non-finite or non-positive durations', () => {
+  it('skips a pump whose duration is NaN or zero', () => {
     const z = tr(
       [
         [0, 0],
-        [0, 0],
+        [Number.NaN, 0],
       ],
       [
         [0, 0],
@@ -100,6 +100,64 @@ describe('pumpSchedule', () => {
       ],
     );
     expect(pumpSchedule(z, 'before', 5)).toEqual([]);
+    const half = tr(
+      [
+        [0, 6],
+        [Number.NaN, 12],
+      ],
+      [
+        [0, 0],
+        [1, 1],
+      ],
+    );
+    expect(pumpSchedule(half, 'before', 5).map((r) => r.pumpId)).toEqual(['p2']);
+  });
+
+  it('returns no runs when the slot arrays and pumps differ in length', () => {
+    const bad = tr(
+      [
+        [0, 6],
+        [12, 12],
+      ],
+      [
+        [0, 12],
+        [12, 12],
+      ],
+    );
+    bad.before.startStep = [0];
+    expect(pumpSchedule(bad, 'before', 5)).toEqual([]);
+    bad.after.durationSteps = [12, 12, 12];
+    expect(pumpSchedule(bad, 'after', 5)).toEqual([]);
+    expect(pumpSchedule(bad, 'before', 5)).toEqual([]);
+  });
+
+  it('clamps a negative start to the window start and shortens hours', () => {
+    const n = tr(
+      [
+        [-6, 0],
+        [18, 6],
+      ],
+      [
+        [0, 0],
+        [1, 1],
+      ],
+    );
+    const run = pumpSchedule(n, 'before', 5)[0]!;
+    expect(run).toMatchObject({ startMinute: 480, endMinute: 540, hours: 1 });
+  });
+
+  it('skips a run that ends before the window starts', () => {
+    const n = tr(
+      [
+        [-10, -8],
+        [6, 6],
+      ],
+      [
+        [0, 0],
+        [1, 1],
+      ],
+    );
+    expect(pumpSchedule(n, 'before', 5)).toEqual([]);
   });
 });
 
