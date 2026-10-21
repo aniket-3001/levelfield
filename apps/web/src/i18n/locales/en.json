@@ -1,0 +1,71 @@
+{
+  "app": { "name": "LevelField" },
+  "nav": {
+    "fleet": "Transformers",
+    "plan": "Plan",
+    "prove": "Prove",
+    "ask": "Ask",
+    "me": "Me",
+    "soon": "Coming soon"
+  },
+  "band": {
+    "light": "Light",
+    "healthy": "Healthy",
+    "busy": "Busy",
+    "overloaded": "Overloaded",
+    "severe": "Severe"
+  },
+  "mode": {
+    "simulated": "Simulated",
+    "rig": "Measured on rig",
+    "imported": "Imported",
+    "field": "Field"
+  },
+  "treatment": {
+    "schedule": "Schedule",
+    "swap": "Swap pump",
+    "both": "Both",
+    "leave": "Leave"
+  },
+  "verdict": {
+    "flat": "Load is flat",
+    "spiky": "Load is spiky",
+    "overloaded": "Overloaded",
+    "not_sure": "Not sure yet"
+  },
+  "reason": {
+    "no_reading": "No reading has arrived for this transformer. Check the meter connection.",
+    "stale_data": "The last reading is old, so this result may be out of date. Refresh or check the meter.",
+    "above_rating": "Load is above the transformer rating. Move pump hours to quieter times or swap to a smaller pump.",
+    "near_rating": "Load is close to the transformer rating. Plan pump hours before it goes over.",
+    "even_load": "Load is even and within the rating. No action is needed."
+  },
+  "view": { "before": "Before", "after": "After the slot" },
+  "statsForNerds": "Stats for nerds",
+  "tile": { "ofRating": "of rating" },
+  "card": {
+    "pumps_one": "{{count}} pump",
+    "pumps_other": "{{count}} pumps"
+  },
+  "age": {
+    "justNow": "Just now",
+    "minute_one": "{{count}} minute ago",
+    "minute_other": "{{count}} minutes ago",
+    "hour_one": "{{count}} hour ago",
+    "hour_other": "{{count}} hours ago",
+    "day_one": "{{count}} day ago",
+    "day_other": "{{count}} days ago"
+  },
+  "fleet": {
+    "headline": "{{overloaded}} of {{total}} transformers are overloaded. {{schedule}} need a new pump schedule and {{swap}} need a pump swap to get back within rating.",
+    "empty": {
+      "title": "No transformers to show yet.",
+      "next": "Import readings or start the simulator, then come back here."
+    }
+  },
+  "error": {
+    "title": "Something went wrong and the data could not load.",
+    "next": "Check your connection and try again. If it keeps failing, tell your supervisor."
+  },
+  "lang": { "en": "English", "hi": "हिन्दी", "mr": "मराठी" }
+}
