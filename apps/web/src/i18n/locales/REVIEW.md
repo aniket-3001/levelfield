@@ -12,7 +12,7 @@ Also review: `fleet.kpi.*` (five count labels, including "both" so the counts ad
 
 ## Keys added for the Pumps schedule (Pumps Gantt)
 
-Also review: `starter.auto|gsm|manual` (starter types as people say them on site; they are the text that tells starters apart, never colour), `pumps.title`, `pumps.none`, `pumps.overlap_one|_other` (the `_other` form takes `{{count}}` and `{{time}}`; `_one` means pumps never run together), `pumps.chart` (screen reader label for the chart, the 08:00 to 16:00 window), `pumps.hours`, `pumps.hp` and `pumps.proposal`. `pumps.noReduction` is shown only when the After slots do not lower the number of pumps running together; it must stay neutral and must not suggest an improvement. `pumps.proposal` must stay neutral: it must say the After schedule is simulated and must not suggest it is better.
+Also review: `starter.auto|gsm|manual` (starter types as people say them on site; they are the text that tells starters apart, never colour), `pumps.title`, `pumps.none`, `pumps.overlap_one|_other` (the `_other` form takes `{{count}}` and `{{time}}`; `_one` means pumps never run together), `pumps.chart` (screen reader label for the chart; takes `{{from}}` and `{{to}}` clock times), `pumps.total_one|_other` (total pump count read out with the chart), `pumps.row` (one screen reader sentence per pump: id, HP, starter word, start and end time, hours), `pumps.hours`, `pumps.hp` and `pumps.proposal`. `pumps.noReduction` is shown only when the After slots do not lower the number of pumps running together; it must stay neutral and must not suggest an improvement. `pumps.proposal` must stay neutral: it must say the After schedule is simulated and must not suggest it is better.
 
 ## How to review
 

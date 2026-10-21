@@ -210,6 +210,30 @@ describe('pumps.overlap', () => {
   }
 });
 
+describe('pumps window and row keys', () => {
+  for (const lang of ['en', 'hi', 'mr'] as const) {
+    it(`interpolate times, counts and row details with Latin digits in ${lang}`, () => {
+      initI18n(memoryStorage(lang));
+      const t = getI18n().t;
+      const chart = t('pumps.chart', { from: '06:00', to: '12:00' });
+      expect(chart).toContain('06:00');
+      expect(chart).toContain('12:00');
+      expect(t('pumps.total', { count: 12 })).toContain('12');
+      const row = t('pumps.row', {
+        id: 'P1',
+        hp: '5 HP',
+        starter: 'S',
+        start: '08:00',
+        end: '09:30',
+        hours: '1.5 h',
+      });
+      for (const part of ['P1', '5 HP', 'S', '08:00', '09:30', '1.5 h']) {
+        expect(row).toContain(part);
+      }
+    });
+  }
+});
+
 describe('html lang', () => {
   it('follows initI18n and setLanguage', () => {
     initI18n(memoryStorage('mr'));
