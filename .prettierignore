@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+package-lock.json
+simulation
+application
+docs
+research
+README.md
+.superpowers
