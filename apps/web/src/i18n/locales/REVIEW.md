@@ -6,6 +6,10 @@
 
 Call `t('fleet.headline', { count: overloaded, overloaded, total, schedule, swap })` when `overloaded > 0`, and `t('fleet.headline_none', { total })` otherwise. `schedule` and `swap` are transformer counts; transformers needing "both" are counted in neither (the KPI tiles show them separately). The headline is a recommendation, not a prediction.
 
+## Keys added for the Fleet and Transformer screens (Task 10)
+
+Also review: `fleet.kpi.*` (five count labels, including "both" so the counts add up), `detail.*` (back, why, slack ratio, mean pump hours, before/after comparison, and the "slots do not lower the peak" notice), `loading`, `nav.label`, `lang.label`. `detail.noImprovement` must stay neutral: it must not suggest the slots help.
+
 ## How to review
 
 Reviewers must check **every key** in both files, not only the short labels. The sentence-level keys need the most care:

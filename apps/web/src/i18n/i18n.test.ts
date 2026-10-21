@@ -50,6 +50,13 @@ const REQUIRED_KEYS = [
   'fleet.headline_none',
   'fleet.empty.title',
   'fleet.empty.next',
+  'loading',
+  'nav.label',
+  'lang.label',
+  ...['overloaded', 'schedule', 'swap', 'both', 'leave'].map((k) => `fleet.kpi.${k}`),
+  ...['back', 'why', 'slack', 'meanHours', 'compare', 'noImprovement', 'peak'].map(
+    (k) => `detail.${k}`,
+  ),
   'error.title',
   'error.next',
   'lang.en',

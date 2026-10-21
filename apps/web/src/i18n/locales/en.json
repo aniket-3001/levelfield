@@ -8,7 +8,8 @@
     "prove": "Prove",
     "ask": "Ask",
     "me": "Me",
-    "soon": "Coming soon"
+    "soon": "Coming soon",
+    "label": "Main navigation"
   },
   "band": {
     "light": "Light",
@@ -71,6 +72,13 @@
     "empty": {
       "title": "No transformers to show yet.",
       "next": "Import readings or start the simulator, then come back here."
+    },
+    "kpi": {
+      "overloaded": "Over rating",
+      "schedule": "Schedule",
+      "swap": "Swap pump",
+      "both": "Both",
+      "leave": "Leave"
     }
   },
   "error": {
@@ -80,6 +88,17 @@
   "lang": {
     "en": "English",
     "hi": "हिन्दी",
-    "mr": "मराठी"
-  }
+    "mr": "मराठी",
+    "label": "Language"
+  },
+  "detail": {
+    "back": "Back to transformers",
+    "why": "Why this treatment",
+    "slack": "Slack ratio: {{ratio}}",
+    "meanHours": "Mean pump hours: {{hours}} of {{window}} hours in the supply window",
+    "compare": "Peak load: {{before}}% before, {{after}}% after the slot.",
+    "noImprovement": "With these slots the peak is not lower than before. Slots alone do not fix this transformer.",
+    "peak": "Peak load"
+  },
+  "loading": "Loading"
 }
