@@ -90,3 +90,50 @@ describe('PumpGantt', () => {
     );
   });
 });
+
+describe('PumpGantt accessibility and window', () => {
+  it('aria-label states the total pump count and the peak overlap', () => {
+    const { container } = render(ui(<PumpGantt runs={runs} />));
+    const label = container.querySelector('[data-testid="gantt"]')!.getAttribute('aria-label')!;
+    expect(label).toContain('3 pumps in total');
+    expect(label).toContain('2 pumps run at the same time around 09:00');
+    expect(label).toContain('from 08:00 to 16:00');
+  });
+
+  it('lists every pump with id, HP, starter word, times and hours for screen readers', () => {
+    const { container } = render(ui(<PumpGantt runs={runs} />));
+    const items = [...container.querySelectorAll('ul.sr-only li')].map((e) => e.textContent!);
+    expect(items.length).toBe(3);
+    expect(items[1]).toContain('p2');
+    expect(items[1]).toContain('5 HP');
+    expect(items[1]).toContain('Manual starter');
+    expect(items[1]).toContain('09:00');
+    expect(items[1]).toContain('09:30');
+    expect(items[1]).toContain('0.5 h');
+    // The list is not inside the role=img graphic, so assistive tech can reach it.
+    expect(container.querySelector('[role="img"] ul')).toBeNull();
+  });
+
+  it('follows a non-default window: ticks, label and bar position', () => {
+    const r = [run('a', 'auto', 360, 450)];
+    const { container } = render(
+      ui(<PumpGantt runs={r} windowStartMinute={360} windowMinutes={360} />),
+    );
+    const ticks = [...container.querySelectorAll('.gantt-tick')].map((e) => e.textContent);
+    expect(ticks).toEqual(['06', '08', '10', '12']);
+    const label = container.querySelector('[data-testid="gantt"]')!.getAttribute('aria-label')!;
+    expect(label).toContain('from 06:00 to 12:00');
+    const bar = container.querySelector<HTMLElement>('.gantt-bar')!;
+    expect(bar.style.insetInlineStart).toBe('0%');
+    expect(parseFloat(bar.style.width)).toBeCloseTo(25, 5);
+  });
+
+  it('puts the hours inside a wide bar and beside a narrow one', () => {
+    const { container } = render(ui(<PumpGantt runs={runs} />));
+    const bars = container.querySelectorAll('.gantt-bar');
+    expect(bars[0]!.getAttribute('data-place')).toBe('inside');
+    expect(bars[1]!.getAttribute('data-place')).toBe('after');
+    const late = render(ui(<PumpGantt runs={[run('z', 'auto', 880, 960)]} />));
+    expect(late.container.querySelector('.gantt-bar')!.getAttribute('data-place')).toBe('before');
+  });
+});

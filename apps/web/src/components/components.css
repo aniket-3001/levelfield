@@ -190,6 +190,11 @@
   position: absolute;
   transform: translateX(-50%);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gantt-tick[data-end='true'] {
+  transform: translateX(-100%);
 }
 
 .gantt-row {
@@ -236,7 +241,6 @@
 .gantt-hours {
   position: absolute;
   top: 50%;
-  inset-inline-start: calc(100% + 0.25rem);
   transform: translateY(-50%);
   color: var(--ink);
   font-size: 0.75rem;
@@ -244,8 +248,15 @@
   white-space: nowrap;
 }
 
-.gantt-bar[data-late='true'] .gantt-hours {
-  inset-inline-start: auto;
+.gantt-bar[data-place='inside'] .gantt-hours {
+  inset-inline-start: 0.5rem;
+}
+
+.gantt-bar[data-place='after'] .gantt-hours {
+  inset-inline-start: calc(100% + 0.25rem);
+}
+
+.gantt-bar[data-place='before'] .gantt-hours {
   inset-inline-end: calc(100% + 0.25rem);
 }
 
@@ -254,10 +265,15 @@
   font-weight: 600;
 }
 
-.gantt-tick {
+/* Visually hidden but read by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.gantt-tick:last-child {
-  transform: translateX(-100%);
+  list-style: none;
 }
