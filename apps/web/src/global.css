@@ -235,3 +235,13 @@ summary:focus-visible {
 .tabbar-item[aria-current='page'] {
   flex: 1.6;
 }
+
+.pumps-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pumps-section h2 {
+  margin: 0;
+}
