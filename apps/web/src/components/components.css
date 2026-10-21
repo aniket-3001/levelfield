@@ -1,0 +1,160 @@
+/* Shared components. Colours come from tokens.css variables so dark mode works. */
+.tap {
+  min-height: var(--tap-target);
+  min-width: var(--tap-target);
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.card,
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--accent-soft);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  overflow: hidden;
+}
+
+.card {
+  width: 100%;
+  cursor: pointer;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+/* Paper grain overlay; --grain-opacity is 0 in data-saver mode. */
+.card::after,
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: radial-gradient(var(--ink-2) 0.5px, transparent 0.6px);
+  background-size: 4px 4px;
+  mix-blend-mode: soft-light;
+}
+
+.tile-neutral {
+  background: var(--accent-soft);
+}
+
+.card-peak {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.pct,
+.tile-number {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.band-word {
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-weight: 600;
+  align-self: flex-start;
+}
+
+.card-chips,
+.chip-prov {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chip {
+  display: inline-flex;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--accent-ink);
+  border-radius: 999px;
+  color: var(--accent-ink);
+  font-size: 0.8125rem;
+}
+
+.chip-prov {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.chip-treatment {
+  background: var(--accent-soft);
+}
+
+.spark {
+  width: 100%;
+  height: 2rem;
+}
+
+.strip {
+  width: 100%;
+  height: 3rem;
+}
+
+.spark-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.spark-rating {
+  stroke: var(--ink-2);
+  stroke-dasharray: 2 2;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Band word backgrounds: tint plus the word itself, never colour alone. */
+.band-word[data-band='light'] {
+  background: var(--band-light-bg);
+  color: var(--band-light-ink);
+}
+.band-word[data-band='healthy'] {
+  background: var(--band-healthy-bg);
+  color: var(--band-healthy-ink);
+}
+.band-word[data-band='busy'] {
+  background: var(--band-busy-bg);
+  color: var(--band-busy-ink);
+}
+.band-word[data-band='overloaded'] {
+  background: var(--band-overloaded-bg);
+  color: var(--band-overloaded-ink);
+}
+.band-word[data-band='severe'] {
+  background: var(--band-severe-bg);
+  color: var(--band-severe-ink);
+}
+
+/* Reserved for the floating tab bar (Task 10). */
+.tabbar {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  display: flex;
+  justify-content: space-around;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  -webkit-backdrop-filter: blur(var(--blur));
+  backdrop-filter: blur(var(--blur));
+}
