@@ -1,0 +1,18 @@
+# Pumps Gantt on the Transformer screen: Implementation Plan
+
+**Goal:** A Pumps section on the Transformer detail screen showing, for the selected scenario (Before / After slots), when each pump runs in the 08:00-16:00 supply window, so a coordinator can see overlap and the proposed staggering.
+
+**Spec:** `docs/11_screen_specs.md` (E3 Pumps), `docs/10_app_design.md`. Builds on `docs/superpowers/plans/2026-10-21-foundation-vertical-slice.md` (branch `feat/foundation-slice`, PR #1).
+
+## Global Constraints
+- Same as the foundation plan: mode chip and provenance on anything numeric; status never by colour alone; accent text uses accentInk; Latin digits in all languages; Hindi/Marathi are drafts (list new keys in `REVIEW.md`); no router; exact version pins; TypeScript strict; lint/format clean.
+- Data comes only from `Transformer.before|after.{startStep,durationSteps}` and `pumps`; nothing is recomputed outside `@levelfield/core`. Steps are `fleet.stepMinutes` (5) from 08:00 (480 min).
+- No AWS, no new services. Commits: one atomic unit each, no trailers of any kind.
+
+## Tasks
+### Task 1: core `pumpSchedule`
+`packages/core/src/schedule.ts`: `pumpSchedule(t: Transformer, which: 'before' | 'after', stepMinutes: number, windowStartMinute = 480): PumpRun[]` with `PumpRun = { pumpId: string; hp: number; starter: Pump['starter']; startMinute: number; endMinute: number; hours: number }` (minutes of day, end clamped to the window end). `peakOverlap(runs: PumpRun[]): { count: number; atMinute: number }` (max simultaneous pumps and the first minute it happens; empty -> `{0, windowStartMinute}`... use 0 count). Tests (`schedule.test.ts`): hand-built 2-pump transformer gives the exact start/end minutes; a run that would pass the window end is clamped; empty pumps -> `[]` and `{count: 0}`; mismatched array lengths are not possible (contract) but `pumpSchedule` returns `[]` rather than throwing if they differ; on the real seed, `after` never has more simultaneous pumps than `before` for the fleet on average. Export from `index.ts`. Commit alone.
+### Task 2: `PumpGantt` component
+`apps/web/src/components/PumpGantt.tsx`: `PumpGantt({ runs: PumpRun[]; windowStartMinute?: number; windowMinutes: number })`: an `<svg role="img">` with one row per pump (label: pump id suffix, hp, starter word via i18n `starter.{auto,gsm,manual}`), a bar per run, hour tick labels (08, 10, 12, 14, 16, Latin digits), and an aria-label stating the pump count and peak simultaneous pumps. Bars show the hours in text inside or beside (never colour alone); starter type distinguished by label, not colour. New i18n keys in en/hi/mr: `starter.auto|gsm|manual`, `pumps.title`, `pumps.overlap` (plural on `count`, "{{count}} pumps run at the same time around {{time}}"), `pumps.none` ("No pumps recorded for this transformer"). Test (`PumpGantt.test.tsx`, jsdom): rows equal pump count; aria-label contains peak overlap; empty runs shows `pumps.none`; Hindi changes labels but not digits; key sets identical. Commit the i18n keys and the component as two commits (keys + REVIEW.md first).
+### Task 3: wire into TransformerScreen
+Add a "Pumps" section under the load strip that follows the Before/After toggle, with a `ProvenanceChip` (the transformer's provenance), the `PumpGantt`, and a caption that the After schedule is a simulated proposal. Must not imply improvement when after peak overlap >= before. Update `screens.test.tsx` (toggle changes the Gantt aria-label; section present for the real seed; transformer with no pumps shows `pumps.none`). Re-take `docs/mockups/slice2/transformer_{en,hi,mr}.png` (method as in slice1; scripts stay outside the repo). Commit code and screenshots separately.

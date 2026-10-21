@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { peakK, summariseFleet } from '@levelfield/core';
+import { peakK, peakOverlap, pumpSchedule, summariseFleet } from '@levelfield/core';
 import { Fleet, type Transformer } from '@levelfield/contracts';
 import { ApiError, fetchFleet, fetchTransformer } from '../api/client';
 import { LanguageSwitch } from '../components/LanguageSwitch';
@@ -188,6 +188,100 @@ describe('TransformerScreen', () => {
     expect(container.textContent).not.toContain(i18n.t('detail.noImprovement'));
     fireEvent.click(screen.getByRole('button', { name: i18n.t('view.after') }));
     expect(container.textContent).toContain(i18n.t('detail.noImprovement'));
+  });
+
+  describe('pumps section', () => {
+    const overlapOf = (tr: Transformer, w: 'before' | 'after') =>
+      peakOverlap(pumpSchedule(tr, w, 5)).count;
+    const gantt = (c: HTMLElement) => c.querySelector('[data-testid="gantt"]')!;
+    const hhmm = (m: number) =>
+      `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    // The sentence the component produces for this scenario, whatever the count is.
+    const overlapText = (tr: Transformer, w: 'before' | 'after') => {
+      const peak = peakOverlap(pumpSchedule(tr, w, 5));
+      return peak.count > 1
+        ? i18n.t('pumps.overlap', { count: peak.count, time: hhmm(peak.atMinute) })
+        : i18n.t('pumps.overlap', { count: 1 });
+    };
+
+    it('is present for a real seed transformer with provenance and rows per pump', async () => {
+      const tr = fleet.transformers[0]!;
+      const { container } = show(tr);
+      await waitFor(() => expect(container.querySelector('.pumps-section')).not.toBeNull());
+      const sec = container.querySelector('.pumps-section')!;
+      expect(sec.textContent).toContain(i18n.t('pumps.title'));
+      expect(sec.querySelector('[data-mode="simulated"]')).not.toBeNull();
+      expect(sec.querySelectorAll('.gantt-row').length).toBe(tr.pumps.length);
+    });
+
+    it('follows the Before/After toggle', async () => {
+      const tr = fleet.transformers.find((x) => overlapOf(x, 'before') !== overlapOf(x, 'after'))!;
+      const { container } = show(tr);
+      await waitFor(() => expect(container.querySelector('[data-testid="gantt"]')).not.toBeNull());
+      const before = gantt(container).getAttribute('aria-label');
+      expect(before).toContain(overlapText(tr, 'before'));
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('view.after') }));
+      const after = gantt(container).getAttribute('aria-label');
+      expect(after).not.toBe(before);
+      expect(after).toContain(overlapText(tr, 'after'));
+    });
+
+    it('derives the chart window from windowHours', async () => {
+      const { container } = render(
+        ui(
+          <TransformerScreen
+            load={() => Promise.resolve(fleet.transformers[0]!)}
+            windowHours={6}
+            onBack={vi.fn()}
+          />,
+        ),
+      );
+      await waitFor(() => expect(container.querySelector('.pumps-section')).not.toBeNull());
+      const ticks = [...container.querySelectorAll('.gantt-tick')].map((e) => e.textContent);
+      expect(ticks).toEqual(['08', '10', '12', '14']);
+      expect(gantt(container).getAttribute('aria-label')).toContain('from 08:00 to 14:00');
+    });
+
+    it('calls the After schedule a simulated proposal only under After', async () => {
+      const { container } = show(fleet.transformers[0]!);
+      await waitFor(() => expect(container.querySelector('.pumps-section')).not.toBeNull());
+      expect(container.textContent).not.toContain(i18n.t('pumps.proposal'));
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('view.after') }));
+      expect(container.textContent).toContain(i18n.t('pumps.proposal'));
+    });
+
+    it('does not imply improvement when After overlap is not lower', async () => {
+      const tr = fleet.transformers.find((x) => overlapOf(x, 'after') >= overlapOf(x, 'before'))!;
+      const { container } = show(tr);
+      await waitFor(() => expect(container.querySelector('.pumps-section')).not.toBeNull());
+      expect(container.textContent).not.toContain(i18n.t('pumps.noReduction'));
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('view.after') }));
+      expect(container.textContent).toContain(i18n.t('pumps.noReduction'));
+    });
+
+    it('says nothing about reduction when After overlap is lower', async () => {
+      const tr = fleet.transformers.find((x) => overlapOf(x, 'after') < overlapOf(x, 'before'))!;
+      const { container } = show(tr);
+      await waitFor(() => expect(container.querySelector('.pumps-section')).not.toBeNull());
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('view.after') }));
+      expect(container.textContent).not.toContain(i18n.t('pumps.noReduction'));
+    });
+
+    it('shows pumps.none for a transformer without pumps', async () => {
+      const tr: Transformer = {
+        ...fleet.transformers[0]!,
+        pumps: [],
+        before: { ...fleet.transformers[0]!.before, startStep: [], durationSteps: [] },
+        after: { ...fleet.transformers[0]!.after, startStep: [], durationSteps: [] },
+      };
+      const { container } = show(tr);
+      await waitFor(() => expect(container.querySelector('.pumps-section')).not.toBeNull());
+      expect(container.querySelector('.pumps-section')!.textContent).toContain(
+        i18n.t('pumps.none'),
+      );
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('view.after') }));
+      expect(container.textContent).not.toContain(i18n.t('pumps.noReduction'));
+    });
   });
 
   it('shows the why details and back works', async () => {

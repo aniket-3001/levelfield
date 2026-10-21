@@ -1,9 +1,19 @@
 import type { Transformer } from '@levelfield/contracts';
-import { isStale, peakK, slackRatio, treatmentFor, verdictFor } from '@levelfield/core';
+import {
+  isStale,
+  peakK,
+  peakOverlap,
+  pumpSchedule,
+  slackRatio,
+  treatmentFor,
+  verdictFor,
+} from '@levelfield/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorCard } from '../components/ErrorCard';
 import { LoadStrip } from '../components/LoadStrip';
+import { ProvenanceChip } from '../components/ProvenanceChip';
+import { PumpGantt } from '../components/PumpGantt';
 import { StatusTile } from '../components/StatusTile';
 import { TreatmentChip } from '../components/TreatmentChip';
 import { percent } from '../components/bandOf';
@@ -27,6 +37,12 @@ function Detail({ tr, windowHours }: { tr: Transformer; windowHours: number }) {
   const stepMinutes = (windowHours * 60) / Math.max(scenario.K.length, 1);
   const notLower =
     Number.isFinite(afterPeak) && Number.isFinite(beforePeak) && afterPeak >= beforePeak;
+  const runs = pumpSchedule(tr, view, stepMinutes);
+  const beforeRuns = pumpSchedule(tr, 'before', stepMinutes);
+  const afterRuns = pumpSchedule(tr, 'after', stepMinutes);
+  // Say so when the proposed slots leave as many pumps (or more) running together as today.
+  const overlapNotLower =
+    afterRuns.length > 0 && peakOverlap(afterRuns).count >= peakOverlap(beforeRuns).count;
 
   return (
     <>
@@ -75,6 +91,13 @@ function Detail({ tr, windowHours }: { tr: Transformer; windowHours: number }) {
         {t('detail.compare', { before: percent(beforePeak), after: percent(afterPeak) })}
       </p>
       {view === 'after' && notLower && <p className="notice">{t('detail.noImprovement')}</p>}
+      <section className="pumps-section">
+        <h2>{t('pumps.title')}</h2>
+        <ProvenanceChip prov={tr.provenance} />
+        <PumpGantt runs={runs} windowMinutes={windowHours * 60} />
+        {view === 'after' && runs.length > 0 && <p className="muted">{t('pumps.proposal')}</p>}
+        {view === 'after' && overlapNotLower && <p className="notice">{t('pumps.noReduction')}</p>}
+      </section>
     </>
   );
 }

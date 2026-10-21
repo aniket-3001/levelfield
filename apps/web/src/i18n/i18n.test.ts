@@ -59,6 +59,18 @@ const REQUIRED_KEYS = [
   ...['back', 'why', 'slack', 'meanHours', 'compare', 'noImprovement', 'peak'].map(
     (k) => `detail.${k}`,
   ),
+  ...['auto', 'gsm', 'manual'].map((k) => `starter.${k}`),
+  ...[
+    'title',
+    'none',
+    'overlap_one',
+    'overlap_other',
+    'chart',
+    'hours',
+    'hp',
+    'proposal',
+    'noReduction',
+  ].map((k) => `pumps.${k}`),
   'error.title',
   'error.next',
   'lang.en',
@@ -185,6 +197,41 @@ describe('plurals', () => {
     const t = getI18n().t;
     expect(t('age.minute', { count: 1 })).not.toBe(t('age.minute', { count: 5 }));
   });
+});
+
+describe('pumps.overlap', () => {
+  for (const lang of ['en', 'hi', 'mr'] as const) {
+    it(`carries count and time with Latin digits in ${lang}`, () => {
+      initI18n(memoryStorage(lang));
+      const out = getI18n().t('pumps.overlap', { count: 3, time: '09:15' });
+      expect(out).toContain('3');
+      expect(out).toContain('09:15');
+    });
+  }
+});
+
+describe('pumps window and row keys', () => {
+  for (const lang of ['en', 'hi', 'mr'] as const) {
+    it(`interpolate times, counts and row details with Latin digits in ${lang}`, () => {
+      initI18n(memoryStorage(lang));
+      const t = getI18n().t;
+      const chart = t('pumps.chart', { from: '06:00', to: '12:00' });
+      expect(chart).toContain('06:00');
+      expect(chart).toContain('12:00');
+      expect(t('pumps.total', { count: 12 })).toContain('12');
+      const row = t('pumps.row', {
+        id: 'P1',
+        hp: '5 HP',
+        starter: 'S',
+        start: '08:00',
+        end: '09:30',
+        hours: '1.5 h',
+      });
+      for (const part of ['P1', '5 HP', 'S', '08:00', '09:30', '1.5 h']) {
+        expect(row).toContain(part);
+      }
+    });
+  }
 });
 
 describe('html lang', () => {
