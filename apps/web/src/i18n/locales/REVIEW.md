@@ -2,6 +2,10 @@
 
 **Hindi (`hi.json`) and Marathi (`mr.json`) are drafts awaiting native-speaker review.** English (`en.json`) is the source of truth. Do not ship the drafts to field users as final.
 
+## Fleet headline usage (for Task 10)
+
+Call `t('fleet.headline', { count: overloaded, overloaded, total, schedule, swap })` when `overloaded > 0`, and `t('fleet.headline_none', { total })` otherwise. `schedule` and `swap` are transformer counts; transformers needing "both" are counted in neither (the KPI tiles show them separately). The headline is a recommendation, not a prediction.
+
 ## How to review
 
 Reviewers must check **every key** in both files, not only the short labels. The sentence-level keys need the most care:

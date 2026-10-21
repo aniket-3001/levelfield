@@ -17,7 +17,7 @@
   },
   "mode": {
     "simulated": "Simulated",
-    "rig": "Measured on rig",
+    "rig": "Rig-measured",
     "imported": "Imported",
     "field": "Field"
   },
@@ -57,7 +57,9 @@
     "day_other": "{{count}} days ago"
   },
   "fleet": {
-    "headline": "{{overloaded}} of {{total}} transformers are overloaded. {{schedule}} need a new pump schedule and {{swap}} need a pump swap to get back within rating.",
+    "headline_one": "{{overloaded}} of {{total}} transformers is over its rating. Of these, {{schedule}} would need a new pump schedule and {{swap}} a pump swap to bring load within rating.",
+    "headline_other": "{{overloaded}} of {{total}} transformers are over their rating. Of these, {{schedule}} would need a new pump schedule and {{swap}} a pump swap to bring load within rating.",
+    "headline_none": "None of the {{total}} transformers is over its rating. No action is needed.",
     "empty": {
       "title": "No transformers to show yet.",
       "next": "Import readings or start the simulator, then come back here."

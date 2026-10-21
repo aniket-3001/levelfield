@@ -26,7 +26,57 @@ function memoryStorage(initial?: string) {
   };
 }
 
+const REQUIRED_KEYS = [
+  'app.name',
+  ...['fleet', 'plan', 'prove', 'ask', 'me', 'soon'].map((k) => `nav.${k}`),
+  ...['light', 'healthy', 'busy', 'overloaded', 'severe'].map((k) => `band.${k}`),
+  ...['simulated', 'rig', 'imported', 'field'].map((k) => `mode.${k}`),
+  ...['schedule', 'swap', 'both', 'leave'].map((k) => `treatment.${k}`),
+  ...['flat', 'spiky', 'overloaded', 'not_sure'].map((k) => `verdict.${k}`),
+  ...['no_reading', 'stale_data', 'above_rating', 'near_rating', 'even_load'].map(
+    (k) => `reason.${k}`,
+  ),
+  'view.before',
+  'view.after',
+  'statsForNerds',
+  'tile.ofRating',
+  'card.pumps_one',
+  'card.pumps_other',
+  'age.justNow',
+  ...['minute', 'hour', 'day'].flatMap((u) => [`age.${u}_one`, `age.${u}_other`]),
+  'fleet.headline_one',
+  'fleet.headline_other',
+  'fleet.headline_none',
+  'fleet.empty.title',
+  'fleet.empty.next',
+  'error.title',
+  'error.next',
+  'lang.en',
+  'lang.hi',
+  'lang.mr',
+];
+
 describe('locale files', () => {
+  it('en contains every required key', () => {
+    for (const k of REQUIRED_KEYS) expect(flat.en[k], k).toBeTruthy();
+  });
+
+  it('rig label and headline wording', () => {
+    expect(flat.en['mode.rig']).toBe('Rig-measured');
+    for (const lang of ['en', 'hi', 'mr'] as const) {
+      initI18n(memoryStorage(lang));
+      const t = getI18n().t;
+      const a = { overloaded: 2, total: 9, schedule: 1, swap: 1 };
+      expect(t('fleet.headline', { count: 2, ...a })).toContain('9');
+      expect(t('fleet.headline_none', { total: 9 })).toContain('9');
+    }
+    initI18n(memoryStorage('en'));
+    const t = getI18n().t;
+    const a = { overloaded: 1, total: 9, schedule: 1, swap: 0 };
+    expect(t('fleet.headline', { count: 1, ...a })).toContain('is over');
+    expect(t('fleet.headline', { count: 3, ...a })).toContain('are over');
+  });
+
   it('have identical key sets', () => {
     const keys = Object.keys(flat.en).sort();
     expect(Object.keys(flat.hi).sort()).toEqual(keys);
