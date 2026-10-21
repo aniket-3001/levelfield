@@ -1,4 +1,7 @@
 import type { Transformer } from '@levelfield/contracts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Fleet } from '@levelfield/contracts';
 import { describe, expect, it } from 'vitest';
 import { peakOverlap, pumpSchedule } from './schedule';
 
@@ -186,5 +189,19 @@ describe('peakOverlap', () => {
   it('reports the first of several equal peaks', () => {
     const r = [run(480, 520), run(500, 520), run(600, 660), run(620, 660)];
     expect(peakOverlap(r)).toEqual({ count: 2, atMinute: 500 });
+  });
+});
+
+describe('real seed', () => {
+  const fleet = Fleet.parse(
+    JSON.parse(readFileSync(join(import.meta.dirname, '../../../data/fleet_seed.json'), 'utf8')),
+  );
+
+  it('the After slots never raise the peak overlap above Before', () => {
+    for (const t of fleet.transformers) {
+      const before = peakOverlap(pumpSchedule(t, 'before', fleet.stepMinutes)).count;
+      const after = peakOverlap(pumpSchedule(t, 'after', fleet.stepMinutes)).count;
+      expect(after, t.id).toBeLessThanOrEqual(before);
+    }
   });
 });
