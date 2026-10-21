@@ -1,0 +1,7 @@
+Project Name: LevelField
+
+Which challenge will you help to solve?: Sustainable Agriculture (Challenge 01)
+
+Project Description: paste the contents of project_description.txt (494 words; limit 500)
+
+Presentation Upload: LevelField_deck.pptx (12 slides; limit 8-12). PDF copy: LevelField_deck.pdf
